@@ -11,7 +11,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
-      - shortener-network
+      - xtemplatex-network
 
   backend:
     image: frankxhunter/xtemplatex-backend
@@ -27,7 +27,7 @@ services:
     expose:
       - "8080"
     networks:
-      - shortener-network
+      - xtemplatex-network
 
   nginx:
     image: nginx:latest
@@ -39,11 +39,11 @@ services:
       - "80:80"
       - "443:443"
     networks:
-      - shortener-network
+      - xtemplatex-network
 
 volumes:
   postgres_data:
   certs:
 
 networks:
-  shortener-network:
+  xtemplatex-network:

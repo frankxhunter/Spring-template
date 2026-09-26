@@ -6,11 +6,11 @@
       <option value="$PROJECT_DIR$/.env" />
     </option>
     <option name="MAIN_CLASS_NAME" value="com.xtemplatex.Application" />
-    <module name="shortify" />
+    <module name="xtemplatex" />
     <option name="PROGRAM_PARAMETERS" value="spring.profiles.active=dev" />
     <extension name="coverage">
       <pattern>
-        <option name="PATTERN" value="com.frank.xtemplatex.xtemplatex.*" />
+        <option name="PATTERN" value="com.xtemplatex.*" />
         <option name="ENABLED" value="true" />
       </pattern>
     </extension>
