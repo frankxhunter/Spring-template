@@ -1,0 +1,49 @@
+services:
+  database:
+    image: postgres:15
+    container_name: xtemplatex-db
+    environment:
+      POSTGRES_USER: ${MY_USER}
+      POSTGRES_PASSWORD: ${MY_PASSWORD}
+      POSTGRES_DB: ${MY_DATABASE}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - shortener-network
+
+  backend:
+    image: frankxhunter/xtemplatex-backend
+    container_name: xtemplatex-backend
+    env_file:
+      - .env
+    depends_on:
+      - database
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://database:5432/${MY_DATABASE}
+      SPRING_DATASOURCE_USERNAME: ${MY_USER}
+      SPRING_DATASOURCE_PASSWORD: ${MY_PASSWORD}
+    expose:
+      - "8080"
+    networks:
+      - shortener-network
+
+  nginx:
+    image: nginx:latest
+    container_name: xtemplatex-nginx
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+      - /etc/letsencrypt:/etc/letsencrypt:ro2
+    ports:
+      - "80:80"
+      - "443:443"
+    networks:
+      - shortener-network
+
+volumes:
+  postgres_data:
+  certs:
+
+networks:
+  shortener-network:
