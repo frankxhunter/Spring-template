@@ -5,6 +5,7 @@ import com.xtemplatex.models.PasswordResetToken;
 import com.xtemplatex.models.User;
 import com.xtemplatex.repositories.PasswordResetTokenRepository;
 import com.xtemplatex.repositories.UserRepository;
+import com.xtemplatex.util.EmailNormalizer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,7 +50,7 @@ public class PasswordResetService {
 
     @Transactional
     public void requestReset(String email) {
-        Optional<User> foundUser = userRepository.findByEmail(email);
+        Optional<User> foundUser = userRepository.findByEmail(EmailNormalizer.normalize(email));
         if (foundUser.isEmpty()) {
             return;
         }
