@@ -3,6 +3,7 @@ package com.xtemplatex.services;
 import com.xtemplatex.dto.UserDto;
 import com.xtemplatex.models.User;
 import com.xtemplatex.repositories.UserRepository;
+import com.xtemplatex.util.EmailNormalizer;
 import io.micrometer.common.util.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -20,10 +21,11 @@ public class UserService {
     private PasswordEncoder passwordEncoder;
 
     public Optional<User> findByEmail(String email) {
-        return repository.findByEmail(email);
+        return repository.findByEmail(EmailNormalizer.normalize(email));
     }
 
     public User save(User user) {
+        user.setEmail(EmailNormalizer.normalize(user.getEmail()));
         processPassword(user);
         user = repository.save(user);
         return user;
@@ -47,7 +49,7 @@ public class UserService {
 
     public User convertFromDto(UserDto userDto) {
         User user = new User();
-        user.setEmail(userDto.getEmail());
+        user.setEmail(EmailNormalizer.normalize(userDto.getEmail()));
         user.setPassword(userDto.getPassword());
         return user;
     }
