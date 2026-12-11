@@ -26,4 +26,7 @@ public class RefreshToken {
 
     @Column(nullable = false)
     private boolean revoked = false;
+
+    @Column(name = "family_id")
+    private String familyId;
 }
