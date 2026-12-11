@@ -137,7 +137,7 @@
             <artifactId>bucket4j-core</artifactId>
             <version>8.10.1</version>
         </dependency>
-        <!-- Bounded, expiring in-memory store for rate-limit buckets (SEC-05) -->
+        <!-- Bounded, expiring in-memory store for rate-limit buckets -->
         <dependency>
             <groupId>com.github.ben-manes.caffeine</groupId>
             <artifactId>caffeine</artifactId>

@@ -1,4 +1,4 @@
--- SEC-03: initial schema equivalent to the current JPA entities.
+-- Initial schema equivalent to the current JPA entities.
 -- Naming follows Hibernate's default snake_case physical naming strategy.
 -- Roles has no @Enumerated annotation, so Hibernate maps it as ORDINAL
 -- (PostgreSQL SMALLINT, since the enum has few values).
