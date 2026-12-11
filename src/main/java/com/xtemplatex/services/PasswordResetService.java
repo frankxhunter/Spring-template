@@ -64,7 +64,6 @@ public class PasswordResetService {
         token.setExpiresAt(LocalDateTime.now().plusMinutes(expirationMinutes));
         token.setUsed(false);
         token.setRevoked(false);
-        token.setCreatedAt(LocalDateTime.now());
         tokenRepository.save(token);
 
         try {
