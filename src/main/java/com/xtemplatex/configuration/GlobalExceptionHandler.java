@@ -1,5 +1,6 @@
 package com.xtemplatex.configuration;
 
+import com.xtemplatex.exceptions.AccountLockedException;
 import com.xtemplatex.exceptions.GoogleUnauthorizedException;
 import com.xtemplatex.exceptions.ResourceNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -76,7 +77,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Object> handleDataIntegrityViolation(DataIntegrityViolationException e) {
-        e.printStackTrace();
+        log.error("Data integrity violation", e);
         Throwable cause = e.getRootCause();
         if (cause != null) {
             String msg = cause.getMessage();
@@ -90,7 +91,13 @@ public class GlobalExceptionHandler {
             }
         }
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body("An error ocurred: " + e.getMessage());
+                .body("An internal error occurred");
+    }
+
+    @ExceptionHandler(AccountLockedException.class)
+    public ResponseEntity<?> handleAccountLockedException(AccountLockedException e) {
+        log.warn("Account locked login attempt rejected");
+        return ResponseEntity.status(HttpStatus.LOCKED).body(e.getMessage());
     }
 
     @ExceptionHandler({BadCredentialsException.class, AuthenticationException.class})
@@ -101,14 +108,14 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(GoogleUnauthorizedException.class)
     public ResponseEntity<?> handleBadCredentialsException(GoogleUnauthorizedException e) {
-        log.warn(e.getMessage());
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
+        log.warn("Google authentication failed");
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Unauthorized");
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Object> handleGeneralException(Exception e) {
-        e.printStackTrace();
+        log.error("Unhandled exception", e);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body("An error ocurred: " + e.getMessage());
+                .body("An internal error occurred");
     }
 }
