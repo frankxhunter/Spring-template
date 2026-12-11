@@ -20,7 +20,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
-    private final static Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Object> handleValidationException(MethodArgumentNotValidException ex) {
@@ -46,7 +46,7 @@ public class GlobalExceptionHandler {
         ex.getConstraintViolations().forEach((e) -> {
             String fieldName = e.getPropertyPath().toString();
             if (fieldName.contains(".")) {
-                fieldName.substring(fieldName.indexOf(".") + 1);
+                fieldName = fieldName.substring(fieldName.indexOf(".") + 1);
             }
             String message = e.getMessage();
 
@@ -66,18 +66,18 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public ResponseEntity<Object> handleTypeMatchException(MethodArgumentTypeMismatchException ex) {
+    public ResponseEntity<Object> handleTypeMatchException(MethodArgumentTypeMismatchException ex, HttpServletRequest req) {
         String msg = String.format("Invalid type match with %s parameter", ex.getName());
-        log.warn(msg);
+        log.warn("Type mismatch at {}: {}", req.getRequestURI(), msg);
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(msg);
     }
 
 
     @ExceptionHandler(DataIntegrityViolationException.class)
-    public ResponseEntity<Object> handleDataIntegrityViolation(DataIntegrityViolationException e) {
-        e.printStackTrace();
+    public ResponseEntity<Object> handleDataIntegrityViolation(DataIntegrityViolationException e, HttpServletRequest req) {
+        log.error("Data integrity violation at {}", req.getRequestURI(), e);
         Throwable cause = e.getRootCause();
-        if (cause != null) {
+        if (cause != null && cause.getMessage() != null) {
             String msg = cause.getMessage();
             // MySQL
             boolean mysqlDuplicate = msg.contains("Duplicate entry") && msg.contains("EMAIL");
@@ -89,25 +89,25 @@ public class GlobalExceptionHandler {
             }
         }
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body("An error ocurred: " + e.getMessage());
+                .body("An unexpected error occurred");
     }
 
     @ExceptionHandler(BadCredentialsException.class)
-    public ResponseEntity<?> handleBadCredentialsException(BadCredentialsException e) {
-        log.warn(e.getMessage());
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
+    public ResponseEntity<?> handleBadCredentialsException(BadCredentialsException e, HttpServletRequest req) {
+        log.warn("Bad credentials at {}", req.getRequestURI());
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Invalid credentials");
     }
 
     @ExceptionHandler(GoogleUnauthorizedException.class)
-    public ResponseEntity<?> handleBadCredentialsException(GoogleUnauthorizedException e) {
-        log.warn(e.getMessage());
+    public ResponseEntity<?> handleGoogleUnauthorizedException(GoogleUnauthorizedException e, HttpServletRequest req) {
+        log.warn("Unauthorized Google access at {}: {}", req.getRequestURI(), e.getMessage());
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<Object> handleGeneralException(Exception e) {
-        e.printStackTrace();
+    public ResponseEntity<Object> handleGeneralException(Exception e, HttpServletRequest req) {
+        log.error("Unhandled exception at {} {}", req.getMethod(), req.getRequestURI(), e);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body("An error ocurred: " + e.getMessage());
+                .body("An unexpected error occurred");
     }
 }
