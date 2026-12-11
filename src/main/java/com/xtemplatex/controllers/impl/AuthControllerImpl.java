@@ -3,14 +3,17 @@ package com.xtemplatex.controllers.impl;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken.Payload;
 import com.xtemplatex.configuration.JwtService;
 import com.xtemplatex.controllers.AuthController;
+import com.xtemplatex.dto.ForgotPasswordRequest;
 import com.xtemplatex.dto.GoogleToken;
 import com.xtemplatex.dto.RefreshTokenRequest;
+import com.xtemplatex.dto.ResetPasswordRequest;
 import com.xtemplatex.dto.UserDto;
 import com.xtemplatex.models.Roles;
 import com.xtemplatex.models.User;
 import com.xtemplatex.services.EmailVerificationService;
 import com.xtemplatex.services.GoogleTokenVerifier;
 import com.xtemplatex.services.LoginAttemptService;
+import com.xtemplatex.services.PasswordResetService;
 import com.xtemplatex.services.RefreshTokenService;
 import com.xtemplatex.services.UserService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -59,6 +62,9 @@ public class AuthControllerImpl implements AuthController {
 
     @Autowired
     private LoginAttemptService loginAttemptService;
+
+    @Autowired
+    private PasswordResetService passwordResetService;
 
     record AuthResponse(
             String token,
@@ -173,6 +179,22 @@ public class AuthControllerImpl implements AuthController {
         try {
             emailVerificationService.confirmEmail(token);
             return ResponseEntity.ok("Email confirmed successfully");
+        } catch (IllegalArgumentException ex) {
+            return ResponseEntity.badRequest().body(ex.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<?> forgotPassword(ForgotPasswordRequest forgotPasswordRequest) {
+        passwordResetService.requestReset(forgotPasswordRequest.getEmail());
+        return ResponseEntity.ok("If the email is registered, a password reset link has been sent.");
+    }
+
+    @Override
+    public ResponseEntity<?> resetPassword(ResetPasswordRequest resetPasswordRequest) {
+        try {
+            passwordResetService.resetPassword(resetPasswordRequest.getToken(), resetPasswordRequest.getNewPassword());
+            return ResponseEntity.ok("Password reset successfully");
         } catch (IllegalArgumentException ex) {
             return ResponseEntity.badRequest().body(ex.getMessage());
         }
