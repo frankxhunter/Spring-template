@@ -1,7 +1,9 @@
 package com.xtemplatex.controllers;
 
+import com.xtemplatex.dto.ForgotPasswordRequest;
 import com.xtemplatex.dto.GoogleToken;
 import com.xtemplatex.dto.RefreshTokenRequest;
+import com.xtemplatex.dto.ResetPasswordRequest;
 import com.xtemplatex.dto.UserDto;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -44,6 +46,12 @@ public interface AuthController {
 
     @GetMapping("/confirm-email")
     ResponseEntity<?> confirmEmail(@RequestParam("token") @NotBlank(message = "Token is required") String token);
+
+    @PostMapping("/forgot-password")
+    ResponseEntity<?> forgotPassword(@RequestBody @Valid ForgotPasswordRequest forgotPasswordRequest);
+
+    @PostMapping("/reset-password")
+    ResponseEntity<?> resetPassword(@RequestBody @Valid ResetPasswordRequest resetPasswordRequest);
 
     @PostMapping("/logout")
     ResponseEntity<?> logout(
