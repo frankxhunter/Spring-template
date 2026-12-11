@@ -1,5 +1,6 @@
 package com.xtemplatex.configuration;
 
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -55,7 +56,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     SecurityContextHolder.getContext().setAuthentication(authentication);
                 }
             }
-        } catch (IllegalArgumentException ignored) {
+        } catch (JwtException | IllegalArgumentException ignored) {
             SecurityContextHolder.clearContext();
         }
 

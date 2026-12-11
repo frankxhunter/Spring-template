@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Data;
 
-import java.util.List;
+import java.time.Instant;
 
 @Data
 @Entity
@@ -19,4 +19,7 @@ public class User {
     private String password;
     private Roles role;
     private boolean emailVerified = false;
+    @Column(nullable = false)
+    private int failedLoginAttempts = 0;
+    private Instant lockoutUntil;
 }
