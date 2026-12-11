@@ -2,7 +2,8 @@ package com.xtemplatex.models;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -10,7 +11,8 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import java.time.Instant;
 import java.time.LocalDateTime;
 
-@Data
+@Getter
+@Setter
 @Entity
 @EntityListeners(AuditingEntityListener.class)
 @Table(name = "users")
@@ -22,6 +24,7 @@ public class User {
     private String email;
     @JsonIgnore
     private String password;
+    @Enumerated(EnumType.STRING)
     private Roles role;
     private boolean emailVerified = false;
     @Column(nullable = false)
