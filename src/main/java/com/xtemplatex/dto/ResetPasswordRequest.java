@@ -1,6 +1,6 @@
 package com.xtemplatex.dto;
 
-import com.xtemplatex.Validators.annotations.SecurePassword;
+import com.xtemplatex.validators.annotations.SecurePassword;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;

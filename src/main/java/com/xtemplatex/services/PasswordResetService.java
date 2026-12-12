@@ -1,6 +1,6 @@
 package com.xtemplatex.services;
 
-import com.xtemplatex.Validators.SecurePasswordValidator;
+import com.xtemplatex.validators.SecurePasswordValidator;
 import com.xtemplatex.models.PasswordResetToken;
 import com.xtemplatex.models.User;
 import com.xtemplatex.repositories.PasswordResetTokenRepository;
