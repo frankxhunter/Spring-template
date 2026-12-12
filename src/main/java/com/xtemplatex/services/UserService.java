@@ -8,6 +8,7 @@ import io.micrometer.common.util.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
@@ -24,6 +25,7 @@ public class UserService {
         return repository.findByEmail(EmailNormalizer.normalize(email));
     }
 
+    @Transactional
     public User save(User user) {
         user.setEmail(EmailNormalizer.normalize(user.getEmail()));
         processPassword(user);
@@ -31,6 +33,7 @@ public class UserService {
         return user;
     }
 
+    @Transactional
     public User update(User foundUser, UserDto userDto) {
         User user = convertFromDto(userDto);
         processPassword(user);

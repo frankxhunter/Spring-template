@@ -4,7 +4,7 @@ import com.xtemplatex.configuration.JwtService;
 import com.xtemplatex.models.RefreshToken;
 import com.xtemplatex.models.User;
 import com.xtemplatex.repositories.RefreshTokenRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,7 +52,7 @@ public class RefreshTokenService {
         refreshTokenRepository.save(refreshToken);
     }
 
-    @Transactional(dontRollbackOn = IllegalArgumentException.class)
+    @Transactional(noRollbackFor = IllegalArgumentException.class)
     public String rotateRefreshToken(String refreshTokenValue, User user) {
         RefreshToken currentToken = getValidRefreshToken(refreshTokenValue, user);
         String familyId = resolveFamilyId(currentToken);
@@ -62,7 +62,7 @@ public class RefreshTokenService {
         return createRefreshToken(user, familyId);
     }
 
-    @Transactional(dontRollbackOn = IllegalArgumentException.class)
+    @Transactional(noRollbackFor = IllegalArgumentException.class)
     public RefreshToken getValidRefreshToken(String refreshTokenValue, User user) {
         String tokenId = jwtService.extractTokenId(refreshTokenValue);
         RefreshToken refreshToken = refreshTokenRepository.findByTokenId(tokenId)
