@@ -1,6 +1,6 @@
-package com.xtemplatex.Validators;
+package com.xtemplatex.validators;
 
-import com.xtemplatex.Validators.annotations.SecurePassword;
+import com.xtemplatex.validators.annotations.SecurePassword;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 

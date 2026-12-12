@@ -1,4 +1,4 @@
-package com.xtemplatex.Validators;
+package com.xtemplatex.validators;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
