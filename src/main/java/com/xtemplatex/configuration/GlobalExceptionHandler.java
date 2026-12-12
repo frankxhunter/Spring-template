@@ -22,7 +22,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
-    private final static Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Object> handleValidationException(MethodArgumentNotValidException ex) {
@@ -48,7 +48,7 @@ public class GlobalExceptionHandler {
         ex.getConstraintViolations().forEach((e) -> {
             String fieldName = e.getPropertyPath().toString();
             if (fieldName.contains(".")) {
-                fieldName.substring(fieldName.indexOf(".") + 1);
+                fieldName = fieldName.substring(fieldName.indexOf(".") + 1);
             }
             String message = e.getMessage();
 
@@ -68,18 +68,18 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public ResponseEntity<Object> handleTypeMatchException(MethodArgumentTypeMismatchException ex) {
+    public ResponseEntity<Object> handleTypeMatchException(MethodArgumentTypeMismatchException ex, HttpServletRequest req) {
         String msg = String.format("Invalid type match with %s parameter", ex.getName());
-        log.warn(msg);
+        log.warn("Type mismatch at {}: {}", req.getRequestURI(), msg);
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(msg);
     }
 
 
     @ExceptionHandler(DataIntegrityViolationException.class)
-    public ResponseEntity<Object> handleDataIntegrityViolation(DataIntegrityViolationException e) {
-        log.error("Data integrity violation", e);
+    public ResponseEntity<Object> handleDataIntegrityViolation(DataIntegrityViolationException e, HttpServletRequest req) {
+        log.error("Data integrity violation at {}", req.getRequestURI(), e);
         Throwable cause = e.getRootCause();
-        if (cause != null) {
+        if (cause != null && cause.getMessage() != null) {
             String msg = cause.getMessage();
             // MySQL
             boolean mysqlDuplicate = msg.contains("Duplicate entry") && msg.contains("EMAIL");
@@ -95,26 +95,26 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(AccountLockedException.class)
-    public ResponseEntity<?> handleAccountLockedException(AccountLockedException e) {
-        log.warn("Account locked login attempt rejected");
+    public ResponseEntity<?> handleAccountLockedException(AccountLockedException e, HttpServletRequest req) {
+        log.warn("Account locked login attempt at {}", req.getRequestURI());
         return ResponseEntity.status(HttpStatus.LOCKED).body(e.getMessage());
     }
 
     @ExceptionHandler({BadCredentialsException.class, AuthenticationException.class})
-    public ResponseEntity<?> handleAuthenticationException(AuthenticationException e) {
-        log.warn("Authentication failed: {}", e.getClass().getSimpleName());
+    public ResponseEntity<?> handleAuthenticationException(AuthenticationException e, HttpServletRequest req) {
+        log.warn("Authentication failed at {}: {}", req.getRequestURI(), e.getClass().getSimpleName());
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid credentials");
     }
 
     @ExceptionHandler(GoogleUnauthorizedException.class)
-    public ResponseEntity<?> handleBadCredentialsException(GoogleUnauthorizedException e) {
-        log.warn("Google authentication failed");
+    public ResponseEntity<?> handleGoogleUnauthorizedException(GoogleUnauthorizedException e, HttpServletRequest req) {
+        log.warn("Google authentication failed at {}", req.getRequestURI());
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Unauthorized");
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<Object> handleGeneralException(Exception e) {
-        log.error("Unhandled exception", e);
+    public ResponseEntity<Object> handleGeneralException(Exception e, HttpServletRequest req) {
+        log.error("Unhandled exception at {} {}", req.getMethod(), req.getRequestURI(), e);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body("An internal error occurred");
     }
