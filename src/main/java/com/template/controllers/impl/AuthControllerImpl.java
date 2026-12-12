@@ -17,6 +17,7 @@ import com.template.services.PasswordResetService;
 import com.template.services.RefreshTokenService;
 import com.template.services.UserService;
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -35,6 +36,7 @@ import java.util.Optional;
 
 
 @RestController
+@RequiredArgsConstructor
 public class AuthControllerImpl implements AuthController {
 
     private final UserService userService;
@@ -46,26 +48,6 @@ public class AuthControllerImpl implements AuthController {
     private final RefreshTokenService refreshTokenService;
     private final LoginAttemptService loginAttemptService;
     private final PasswordResetService passwordResetService;
-
-    public AuthControllerImpl(UserService userService,
-                              GoogleTokenVerifier googleVerifier,
-                              AuthenticationManager authenticationManager,
-                              UserDetailsService userDetailsService,
-                              EmailVerificationService emailVerificationService,
-                              JwtService jwtService,
-                              RefreshTokenService refreshTokenService,
-                              LoginAttemptService loginAttemptService,
-                              PasswordResetService passwordResetService) {
-        this.userService = userService;
-        this.googleVerifier = googleVerifier;
-        this.authenticationManager = authenticationManager;
-        this.userDetailsService = userDetailsService;
-        this.emailVerificationService = emailVerificationService;
-        this.jwtService = jwtService;
-        this.refreshTokenService = refreshTokenService;
-        this.loginAttemptService = loginAttemptService;
-        this.passwordResetService = passwordResetService;
-    }
 
     record AuthResponse(
             String token,

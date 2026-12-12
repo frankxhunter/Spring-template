@@ -4,27 +4,24 @@ import com.template.configuration.JwtService;
 import com.template.models.RefreshToken;
 import com.template.models.User;
 import com.template.repositories.RefreshTokenRepository;
-import org.springframework.transaction.annotation.Transactional;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 public class RefreshTokenService {
 
     private static final Logger log = LoggerFactory.getLogger(RefreshTokenService.class);
 
     private final RefreshTokenRepository refreshTokenRepository;
     private final JwtService jwtService;
-
-    public RefreshTokenService(RefreshTokenRepository refreshTokenRepository, JwtService jwtService) {
-        this.refreshTokenRepository = refreshTokenRepository;
-        this.jwtService = jwtService;
-    }
 
     @Transactional
     public String createRefreshToken(User user) {
