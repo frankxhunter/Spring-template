@@ -8,7 +8,6 @@ import com.xtemplatex.repositories.UserRepository;
 import com.xtemplatex.util.EmailNormalizer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -27,26 +26,29 @@ public class PasswordResetService {
     private static final int MIN_PASSWORD_LENGTH = 8;
     private static final int MAX_PASSWORD_LENGTH = 20;
 
-    @Autowired
-    private PasswordResetTokenRepository tokenRepository;
+    private final PasswordResetTokenRepository tokenRepository;
+    private final UserRepository userRepository;
+    private final EmailService emailService;
+    private final PasswordEncoder passwordEncoder;
+    private final RefreshTokenService refreshTokenService;
+    private final String frontendBaseUrl;
+    private final long expirationMinutes;
 
-    @Autowired
-    private UserRepository userRepository;
-
-    @Autowired
-    private EmailService emailService;
-
-    @Autowired
-    private PasswordEncoder passwordEncoder;
-
-    @Autowired
-    private RefreshTokenService refreshTokenService;
-
-    @Value("${application.frontend-base-url:http://localhost:4200}")
-    private String frontendBaseUrl;
-
-    @Value("${application.security.password-reset.expiration-minutes:30}")
-    private long expirationMinutes;
+    public PasswordResetService(PasswordResetTokenRepository tokenRepository,
+                                UserRepository userRepository,
+                                EmailService emailService,
+                                PasswordEncoder passwordEncoder,
+                                RefreshTokenService refreshTokenService,
+                                @Value("${application.frontend-base-url:http://localhost:4200}") String frontendBaseUrl,
+                                @Value("${application.security.password-reset.expiration-minutes:30}") long expirationMinutes) {
+        this.tokenRepository = tokenRepository;
+        this.userRepository = userRepository;
+        this.emailService = emailService;
+        this.passwordEncoder = passwordEncoder;
+        this.refreshTokenService = refreshTokenService;
+        this.frontendBaseUrl = frontendBaseUrl;
+        this.expirationMinutes = expirationMinutes;
+    }
 
     @Transactional
     public void requestReset(String email) {

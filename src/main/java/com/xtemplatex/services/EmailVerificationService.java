@@ -4,7 +4,6 @@ import com.xtemplatex.models.EmailVerificationToken;
 import com.xtemplatex.models.User;
 import com.xtemplatex.repositories.EmailVerificationTokenRepository;
 import com.xtemplatex.repositories.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,19 +15,22 @@ import java.util.Base64;
 @Service
 public class EmailVerificationService {
 
-    @Autowired
-    private EmailVerificationTokenRepository tokenRepository;
-
-    @Autowired
-    private UserRepository userRepository;
-
-    @Autowired
-    private EmailService emailService;
-
-    @Value("${application.frontend-base-url:http://localhost:4200}")
-    private String frontendBaseUrl;
+    private final EmailVerificationTokenRepository tokenRepository;
+    private final UserRepository userRepository;
+    private final EmailService emailService;
+    private final String frontendBaseUrl;
 
     private static final SecureRandom RANDOM = new SecureRandom();
+
+    public EmailVerificationService(EmailVerificationTokenRepository tokenRepository,
+                                    UserRepository userRepository,
+                                    EmailService emailService,
+                                    @Value("${application.frontend-base-url:http://localhost:4200}") String frontendBaseUrl) {
+        this.tokenRepository = tokenRepository;
+        this.userRepository = userRepository;
+        this.emailService = emailService;
+        this.frontendBaseUrl = frontendBaseUrl;
+    }
 
     public String createVerificationToken(User user) {
         String tokenValue = generateRandomToken();

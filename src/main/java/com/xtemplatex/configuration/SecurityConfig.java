@@ -1,6 +1,5 @@
 package com.xtemplatex.configuration;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -31,11 +30,11 @@ import java.util.stream.Stream;
 @EnableMethodSecurity(securedEnabled = true)
 public class SecurityConfig {
 
-    @Autowired
-    private RateLimitingFilter rateLimitingFilter;
+    private final boolean forceHttps;
 
-    @Value("${application.security.force-https:false}")
-    private boolean forceHttps;
+    public SecurityConfig(@Value("${application.security.force-https:false}") boolean forceHttps) {
+        this.forceHttps = forceHttps;
+    }
 
     @Bean
     SecurityFilterChain defaultFilterChain(HttpSecurity http, JwtAuthenticationFilter jwtAuthenticationFilter,

@@ -17,7 +17,6 @@ import com.xtemplatex.services.PasswordResetService;
 import com.xtemplatex.services.RefreshTokenService;
 import com.xtemplatex.services.UserService;
 import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -38,33 +37,35 @@ import java.util.Optional;
 @RestController
 public class AuthControllerImpl implements AuthController {
 
+    private final UserService userService;
+    private final GoogleTokenVerifier googleVerifier;
+    private final AuthenticationManager authenticationManager;
+    private final UserDetailsService userDetailsService;
+    private final EmailVerificationService emailVerificationService;
+    private final JwtService jwtService;
+    private final RefreshTokenService refreshTokenService;
+    private final LoginAttemptService loginAttemptService;
+    private final PasswordResetService passwordResetService;
 
-    @Autowired
-    private UserService userService;
-
-    @Autowired
-    private GoogleTokenVerifier googleVerifier;
-
-    @Autowired
-    private AuthenticationManager authenticationManager;
-
-    @Autowired
-    private UserDetailsService userDetailsService;
-
-    @Autowired
-    private EmailVerificationService emailVerificationService;
-
-    @Autowired
-    private JwtService jwtService;
-
-    @Autowired
-    private RefreshTokenService refreshTokenService;
-
-    @Autowired
-    private LoginAttemptService loginAttemptService;
-
-    @Autowired
-    private PasswordResetService passwordResetService;
+    public AuthControllerImpl(UserService userService,
+                              GoogleTokenVerifier googleVerifier,
+                              AuthenticationManager authenticationManager,
+                              UserDetailsService userDetailsService,
+                              EmailVerificationService emailVerificationService,
+                              JwtService jwtService,
+                              RefreshTokenService refreshTokenService,
+                              LoginAttemptService loginAttemptService,
+                              PasswordResetService passwordResetService) {
+        this.userService = userService;
+        this.googleVerifier = googleVerifier;
+        this.authenticationManager = authenticationManager;
+        this.userDetailsService = userDetailsService;
+        this.emailVerificationService = emailVerificationService;
+        this.jwtService = jwtService;
+        this.refreshTokenService = refreshTokenService;
+        this.loginAttemptService = loginAttemptService;
+        this.passwordResetService = passwordResetService;
+    }
 
     record AuthResponse(
             String token,
