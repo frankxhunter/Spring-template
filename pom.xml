@@ -8,11 +8,11 @@
         <version>3.4.4</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
-    <groupId>com.frank</groupId>
-    <artifactId>xtemplatex</artifactId>
+    <groupId>com.template</groupId>
+    <artifactId>template</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>xtemplatex</name>
-    <description>Backend of xtemplatex application</description>
+    <name>template</name>
+    <description>Backend template application</description>
     <url/>
     <licenses>
         <license/>
