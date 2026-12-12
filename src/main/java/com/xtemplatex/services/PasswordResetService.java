@@ -66,11 +66,7 @@ public class PasswordResetService {
         token.setRevoked(false);
         tokenRepository.save(token);
 
-        try {
-            emailService.sendPasswordResetEmail(user, token.getToken(), frontendBaseUrl.trim());
-        } catch (RuntimeException ex) {
-            log.warn("Could not send password reset email for user {}: {}", user.getId(), ex.getMessage());
-        }
+        emailService.sendPasswordResetEmail(user, token.getToken(), frontendBaseUrl.trim());
     }
 
     @Transactional
