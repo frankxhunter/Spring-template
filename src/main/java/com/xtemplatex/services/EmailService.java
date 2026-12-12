@@ -30,5 +30,21 @@ public class EmailService {
 
         mailSender.send(message);
     }
+
+    public void sendPasswordResetEmail(User user, String token, String baseUrlFront) {
+        String resetUrl = baseUrlFront + "/reset-password?token=" + token;
+
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setTo(user.getEmail());
+        if (!fromAddress.isEmpty()) {
+            message.setFrom(fromAddress);
+        }
+        message.setSubject("Restablece tu contraseña en Xtemplatex");
+        message.setText("Hola,\n\nHemos recibido una solicitud para restablecer tu contraseña. "
+                + "Haz clic en el siguiente enlace para crear una nueva:\n"
+                + resetUrl + "\n\nSi no has solicitado este cambio, puedes ignorar este mensaje.");
+
+        mailSender.send(message);
+    }
 }
 

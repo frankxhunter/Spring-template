@@ -3,13 +3,17 @@ package com.xtemplatex.controllers.impl;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken.Payload;
 import com.xtemplatex.configuration.JwtService;
 import com.xtemplatex.controllers.AuthController;
+import com.xtemplatex.dto.ForgotPasswordRequest;
 import com.xtemplatex.dto.GoogleToken;
 import com.xtemplatex.dto.RefreshTokenRequest;
+import com.xtemplatex.dto.ResetPasswordRequest;
 import com.xtemplatex.dto.UserDto;
 import com.xtemplatex.models.Roles;
 import com.xtemplatex.models.User;
 import com.xtemplatex.services.EmailVerificationService;
 import com.xtemplatex.services.GoogleTokenVerifier;
+import com.xtemplatex.services.LoginAttemptService;
+import com.xtemplatex.services.PasswordResetService;
 import com.xtemplatex.services.RefreshTokenService;
 import com.xtemplatex.services.UserService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -18,6 +22,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -55,6 +60,12 @@ public class AuthControllerImpl implements AuthController {
     @Autowired
     private RefreshTokenService refreshTokenService;
 
+    @Autowired
+    private LoginAttemptService loginAttemptService;
+
+    @Autowired
+    private PasswordResetService passwordResetService;
+
     record AuthResponse(
             String token,
             String refreshToken,
@@ -87,11 +98,23 @@ public class AuthControllerImpl implements AuthController {
 
     @Override
     public ResponseEntity<?> logIn(UserDto userDto, HttpServletRequest request) {
-        Authentication auth = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(userDto.getEmail(), userDto.getPassword()));
-        User user = userService.findByEmail(auth.getName())
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        Optional<User> foundUser = userService.findByEmail(userDto.getEmail());
+        if (foundUser.isPresent()) {
+            User candidate = foundUser.get();
+            loginAttemptService.clearExpiredLock(candidate);
+            loginAttemptService.assertNotLocked(candidate);
+        }
 
-        return buildAuthResponse((UserDetails) auth.getPrincipal(), user.getEmail(), user);
+        try {
+            Authentication auth = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(userDto.getEmail(), userDto.getPassword()));
+            User user = userService.findByEmail(auth.getName())
+                    .orElseThrow(() -> new IllegalArgumentException("User not found"));
+            loginAttemptService.reset(user);
+            return buildAuthResponse((UserDetails) auth.getPrincipal(), user.getEmail(), user);
+        } catch (BadCredentialsException | UsernameNotFoundException ex) {
+            foundUser.ifPresent(loginAttemptService::recordFailure);
+            throw new BadCredentialsException("Bad credentials");
+        }
     }
 
     @Override
@@ -156,6 +179,22 @@ public class AuthControllerImpl implements AuthController {
         try {
             emailVerificationService.confirmEmail(token);
             return ResponseEntity.ok("Email confirmed successfully");
+        } catch (IllegalArgumentException ex) {
+            return ResponseEntity.badRequest().body(ex.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<?> forgotPassword(ForgotPasswordRequest forgotPasswordRequest) {
+        passwordResetService.requestReset(forgotPasswordRequest.getEmail());
+        return ResponseEntity.ok("If the email is registered, a password reset link has been sent.");
+    }
+
+    @Override
+    public ResponseEntity<?> resetPassword(ResetPasswordRequest resetPasswordRequest) {
+        try {
+            passwordResetService.resetPassword(resetPasswordRequest.getToken(), resetPasswordRequest.getNewPassword());
+            return ResponseEntity.ok("Password reset successfully");
         } catch (IllegalArgumentException ex) {
             return ResponseEntity.badRequest().body(ex.getMessage());
         }

@@ -1,5 +1,6 @@
 package com.xtemplatex.configuration;
 
+import com.xtemplatex.exceptions.AccountLockedException;
 import com.xtemplatex.exceptions.GoogleUnauthorizedException;
 import com.xtemplatex.exceptions.ResourceNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -10,6 +11,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -89,25 +91,31 @@ public class GlobalExceptionHandler {
             }
         }
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body("An unexpected error occurred");
+                .body("An internal error occurred");
     }
 
-    @ExceptionHandler(BadCredentialsException.class)
-    public ResponseEntity<?> handleBadCredentialsException(BadCredentialsException e, HttpServletRequest req) {
-        log.warn("Bad credentials at {}", req.getRequestURI());
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Invalid credentials");
+    @ExceptionHandler(AccountLockedException.class)
+    public ResponseEntity<?> handleAccountLockedException(AccountLockedException e, HttpServletRequest req) {
+        log.warn("Account locked login attempt at {}", req.getRequestURI());
+        return ResponseEntity.status(HttpStatus.LOCKED).body(e.getMessage());
+    }
+
+    @ExceptionHandler({BadCredentialsException.class, AuthenticationException.class})
+    public ResponseEntity<?> handleAuthenticationException(AuthenticationException e, HttpServletRequest req) {
+        log.warn("Authentication failed at {}: {}", req.getRequestURI(), e.getClass().getSimpleName());
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid credentials");
     }
 
     @ExceptionHandler(GoogleUnauthorizedException.class)
     public ResponseEntity<?> handleGoogleUnauthorizedException(GoogleUnauthorizedException e, HttpServletRequest req) {
-        log.warn("Unauthorized Google access at {}: {}", req.getRequestURI(), e.getMessage());
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
+        log.warn("Google authentication failed at {}", req.getRequestURI());
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Unauthorized");
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Object> handleGeneralException(Exception e, HttpServletRequest req) {
         log.error("Unhandled exception at {} {}", req.getMethod(), req.getRequestURI(), e);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body("An unexpected error occurred");
+                .body("An internal error occurred");
     }
 }
