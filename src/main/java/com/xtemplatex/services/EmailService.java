@@ -1,14 +1,18 @@
 package com.xtemplatex.services;
 
 import com.xtemplatex.models.User;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.thymeleaf.TemplateEngine;
+import org.thymeleaf.context.Context;
 
 @Service
 public class EmailService {
@@ -18,48 +22,43 @@ public class EmailService {
     @Autowired
     private JavaMailSender mailSender;
 
+    @Autowired
+    private TemplateEngine templateEngine;
+
     @Value("${spring.mail.username:}")
     private String fromAddress;
 
     @Async
     public void sendEmailConfirmation(User user, String token, String baseUrlFront) {
         String confirmUrl = baseUrlFront + "/confirm-email?token=" + token;
-
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setTo(user.getEmail());
-        if (!fromAddress.isEmpty()) {
-            message.setFrom(fromAddress);
-        }
-        message.setSubject("Confirma tu correo en Xtemplatex");
-        message.setText("Hola,\n\nPor favor, haz clic en el siguiente enlace para confirmar tu correo:\n"
-                + confirmUrl + "\n\nSi no has solicitado esta cuenta, puedes ignorar este mensaje.");
-
-        try {
-            mailSender.send(message);
-        } catch (RuntimeException ex) {
-            log.warn("Could not send confirmation email for user {}: {}", user.getId(), ex.getMessage());
-        }
+        Context context = new Context();
+        context.setVariable("confirmUrl", confirmUrl);
+        String html = templateEngine.process("email-confirmation", context);
+        sendHtml(user.getEmail(), "Confirma tu correo en Xtemplatex", html, "confirmation");
     }
 
     @Async
     public void sendPasswordResetEmail(User user, String token, String baseUrlFront) {
         String resetUrl = baseUrlFront + "/reset-password?token=" + token;
+        Context context = new Context();
+        context.setVariable("resetUrl", resetUrl);
+        String html = templateEngine.process("password-reset", context);
+        sendHtml(user.getEmail(), "Restablece tu contraseña en Xtemplatex", html, "password reset");
+    }
 
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setTo(user.getEmail());
-        if (!fromAddress.isEmpty()) {
-            message.setFrom(fromAddress);
-        }
-        message.setSubject("Restablece tu contraseña en Xtemplatex");
-        message.setText("Hola,\n\nHemos recibido una solicitud para restablecer tu contraseña. "
-                + "Haz clic en el siguiente enlace para crear una nueva:\n"
-                + resetUrl + "\n\nSi no has solicitado este cambio, puedes ignorar este mensaje.");
-
+    private void sendHtml(String to, String subject, String html, String type) {
         try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, "UTF-8");
+            helper.setTo(to);
+            if (!fromAddress.isEmpty()) {
+                helper.setFrom(fromAddress);
+            }
+            helper.setSubject(subject);
+            helper.setText(html, true);
             mailSender.send(message);
-        } catch (RuntimeException ex) {
-            log.warn("Could not send password reset email for user {}: {}", user.getId(), ex.getMessage());
+        } catch (MessagingException | RuntimeException ex) {
+            log.warn("Could not send {} email to {}: {}", type, to, ex.getMessage());
         }
     }
 }
-

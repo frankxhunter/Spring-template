@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Confirma tu correo</title>
+</head>
+<body>
+<h2>Confirma tu correo</h2>
+<p>Hola,</p>
+<p>Por favor, haz clic en el siguiente enlace para confirmar tu correo:</p>
+<p><a th:href="${confirmUrl}" th:text="${confirmUrl}">Confirmar correo</a></p>
+<p>Si no has solicitado esta cuenta, puedes ignorar este mensaje.</p>
+</body>
+</html>
